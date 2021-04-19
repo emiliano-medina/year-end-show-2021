@@ -1,24 +1,63 @@
 const express = require('express');
 const router = express.Router();
 const msalAuth = require('./msal-auth');
+const data = require('./data');
 
+//multer configuration
+const multer = require('multer');
+var storage = multer.diskStorage({
+  destination: function (req, file, cb) {
+    cb(null, 'uploads/')
+  },
+  filename: function (req, file, cb) {
+    cb(null, `${Date.now()}-${file.originalname}`)
+  }
+})
+var upload = multer({ storage: storage })
 
-const authLogger = (req, res, next) =>{
-  console.log('hit /auth', req.path)
+const formLogger = (req, res, next) =>{
+  console.log('hit /form', req.path)
   next()
 }
 
-router.get('/', authLogger, (req, res, next)=>{
-    res.end("in /auth router")
+
+router.get('/', formLogger, async (req, res)=>{
+  
+  let students = await data.students()
+  let teachers = await data.faculty()
+  let courses = await data.courses()
+
+  const csvData = {
+    students,
+    teachers,
+    courses,
+    user:req.session.user || {name:"mike", email:"mike@test.com"}
+  }
+  
+  const renderOptions = {
+    data: csvData,
+    layout: false
+  } 
+  
+  return res.render('form', renderOptions)
 })
 
-router.get('/redirect', authLogger, msalAuth.redirect)
+router.post('/form', formLogger, upload.any(), async(req, res)=>{
 
+  console.log({body:req.body, files: req.files})
 
-router.get('/logout', authLogger, (req, res)=>{
-  req.session = null
-  res.redirect('https://login.microsoftonline.com/common/oauth2/v2.0/logout?post_logout_redirect_uri=https://eoys-uploader-2021.glitch.me/')
+  req.files = req.files.map((file)=>{
+    
+    file.fullpath = 'https://eoys-uploader-2021.glitch.me/file/' + file.filename
+    return file
+    
+  })
+  res.json(req.files)
 })
+
+router.get("/token", formLogger, async (req, res) => {
+  res.json({ token: process.env.VIMEO_ACCESS_TOKEN });
+});
 
 
 module.exports = router
