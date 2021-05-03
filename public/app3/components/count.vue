@@ -12,7 +12,7 @@
   export default {
     setup(){
       const counter = ref(0)
-      return { counter }
+      return {counter}
     }
   }
 
@@ -21,7 +21,7 @@
 <style scoped>
 
   div {
-    backgr
+    background-color: green;
   }
 
 </style>
