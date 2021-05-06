@@ -6,9 +6,9 @@
     
     <p v-if="loading">loading...</p>
     <div v-else>
-      <p>View <a href="/app">all posts</a></p>
+      <p>View a test post<a href="/posts/3320">all posts</a></p>
       <ul>
-        <li v-for="post in posts">
+        <li v-for="post in posts" :key="post.id">
           <div class="post">
             <a :href="post.assets.preview.source_url">
               <img :src="post.assets.preview.thumbnail.source_url" />
