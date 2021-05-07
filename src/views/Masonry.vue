@@ -1,6 +1,5 @@
 <template>
   <main>
-    <code>home debug info: {{path}}</code>
     <h1 @click="loadPosts()">test loading individual post page</h1>
 
     <code>{{$route.params.post}}</code>
