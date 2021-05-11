@@ -65,7 +65,10 @@
       }
       
       async function loadPosts(){
-        items.value = await fetch(`https://eoys-uploader-2021.glitch.me/api/posts`).then(res=>res.json())
+        
+        const url = `https://eoys-uploader-2021.glitch.me/api/posts`
+        
+        items.value = await fetch(url).then(res=>res.json())
         loading.value = false
         console.log(items.value)
         return true
