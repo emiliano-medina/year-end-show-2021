@@ -3,21 +3,17 @@
   <global-nav :items="globalNavItems" />
 
    <main>    
-     
-    <page-header title="Foundation!" body="Lorem ipsum..."/>
+    <page-header />
     <div class="areasPage">
-      
-      <area-nav :items="areaNavItems" />
-      
+      <area-nav :items="areaNavItems" v-if="$route.name === 'Areas' || $route.name === 'Students'" />
       <loading v-if="loading" :timeout="20" />
       <posts v-else :items="items"/>
-      
     </div>
   </main>   
 </template>
 
 <script>
-  import { ref, onBeforeMount, watch } from "vue";
+  import { ref, onBeforeMount, watch, getCurrentInstance } from "vue";
   import { useRoute } from 'vue-router'
   
   import Loading from '@/components/Loading.vue'
@@ -42,7 +38,9 @@
     setup(props){
       const loading = ref(true)
       const items = ref()
-      const route = useRoute()      
+      const route = useRoute()
+      const internalInstance = getCurrentInstance()
+      const { api_endpoint } = internalInstance.appContext.config.globalProperties
          
       onBeforeMount(loadPosts)
       async function loadToggle(){
@@ -56,7 +54,7 @@
         loading.value = true
         items.value = []
 
-        const url = `https://eoys-uploader-2021.glitch.me/api/posts`
+        const url = `${api_endpoint}/api/posts`
         
         items.value = await fetch(url).then(res=>res.json())
         loading.value = false
@@ -73,18 +71,24 @@
   .areasPage {
     display: flex;
     flex-direction: row;
-    margin-top: 100px; /* <-- tentative */
+    margin-top: 48px; /* <-- tentative */
   }
-  
-  .areasPage #areanav {
-    width: 275px;
-    list-style-type: none;
-    margin: 0;
-    text-align: left;
-  }
-  
-  .areasPage .masonryBox {
+    
+  .areasPage >>> #areanav ~ .masonryBox {
     width: calc(100% - 275px);
+  }
+
+  @media screen and (max-width: 767px) {
+    .areasPage {
+      flex-direction: column;
+      position: relative;
+      margin: 0;
+    }
+       
+    .areasPage >>> #areanav ~ .masonryBox {
+      width: 100%;
+    }
+    
   }
 
 </style>
